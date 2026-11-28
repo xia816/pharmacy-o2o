@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.MedicineMapper">
+
+    <sql id="baseColumns">
+        d.id, d.name, d.category_id, d.price, d.image, d.description, d.status,
+        d.rx_flag, d.spec, d.manufacturer, d.approval_no, d.efficacy, d.usage_desc,
+        ifnull(ss.stock, 0) as stock, c.name as categoryName
+    </sql>
+
+    <select id="list" resultType="com.sky.vo.MedicineVO">
+        select <include refid="baseColumns"/>
+        from dish d
+        left join store_stock ss
+               on ss.medicine_id = d.id and ss.store_id = #{storeId}
+        left join category c on c.id = d.category_id
+        <where>
+            d.status = 1
+            <if test="categoryId != null">
+                and d.category_id = #{categoryId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and (d.name like concat('%', #{keyword}, '%')
+                or d.efficacy like concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        order by d.category_id, d.id
+    </select>
+
+    <select id="listForAdmin" resultType="com.sky.vo.MedicineVO">
+        select <include refid="baseColumns"/>
+        from dish d
+        left join store_stock ss
+               on ss.medicine_id = d.id and ss.store_id = #{storeId}
+        left join category c on c.id = d.category_id
+        <where>
+            <if test="categoryId != null">
+                and d.category_id = #{categoryId}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                and d.name like concat('%', #{keyword}, '%')
+            </if>
+        </where>
+        order by d.category_id, d.id
+    </select>
+
+    <select id="getById" resultType="com.sky.vo.MedicineVO">
+        select <include refid="baseColumns"/>
+        from dish d
+        left join store_stock ss
+               on ss.medicine_id = d.id and ss.store_id = #{storeId}
+        left join category c on c.id = d.category_id
+        where d.id = #{id}
+    </select>
+
+    <select id="findByExactName" resultType="com.sky.vo.MedicineVO">
+        select <include refid="baseColumns"/>
+        from dish d
+        left join store_stock ss
+               on ss.medicine_id = d.id and ss.store_id = 1
+        left join category c on c.id = d.category_id
+        where d.status = 1
+          and #{q} like concat('%', d.name, '%')
+        order by length(d.name) desc
+        limit 1
+    </select>
+
+    <select id="findByTokens" resultType="com.sky.vo.MedicineVO">
+        select <include refid="baseColumns"/>
+        from dish d
+        left join store_stock ss
+               on ss.medicine_id = d.id and ss.store_id = 1
+        left join category c on c.id = d.category_id
+        where d.status = 1
+          and (
+            <foreach collection="tokens" item="t" separator=" or ">
+                d.name like concat('%', #{t}, '%')
+            </foreach>
+          )
+        order by length(d.name) desc
+        limit 1
+    </select>
+
+    <select id="countByCategoryId" resultType="int">
+        select count(*) from dish where category_id = #{categoryId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into dish (name, category_id, price, image, description, status,
+                          rx_flag, spec, manufacturer, approval_no, efficacy, usage_desc,
+                          create_time, update_time)
+        values (#{name}, #{categoryId}, #{price}, #{image}, #{description}, #{status},
+                #{rxFlag}, #{spec}, #{manufacturer}, #{approvalNo}, #{efficacy}, #{usageDesc},
+                now(), now())
+    </insert>
+
+    <update id="update">
+        update dish
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="rxFlag != null">rx_flag = #{rxFlag},</if>
+            <if test="spec != null">spec = #{spec},</if>
+            <if test="manufacturer != null">manufacturer = #{manufacturer},</if>
+            <if test="approvalNo != null">approval_no = #{approvalNo},</if>
+            <if test="efficacy != null">efficacy = #{efficacy},</if>
+            <if test="usageDesc != null">usage_desc = #{usageDesc},</if>
+            update_time = now()
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update dish set status = #{status}, update_time = now() where id = #{id}
+    </update>
+
+</mapper>

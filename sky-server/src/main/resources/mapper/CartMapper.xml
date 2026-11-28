@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.CartMapper">
+
+    <select id="getByUserAndDish" resultType="com.sky.entity.ShoppingCart">
+        select * from shopping_cart
+        where user_id = #{userId}
+          and dish_id = #{dishId}
+          and store_id = #{storeId}
+        limit 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into shopping_cart
+            (name, image, user_id, dish_id, number, amount, store_id, create_time)
+        values
+            (#{name}, #{image}, #{userId}, #{dishId}, #{number}, #{amount}, #{storeId}, #{createTime})
+    </insert>
+
+    <update id="updateNumber">
+        update shopping_cart set number = #{number}, amount = #{amount} where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from shopping_cart where id = #{id}
+    </delete>
+
+    <delete id="deleteByUser">
+        delete from shopping_cart where user_id = #{userId}
+    </delete>
+
+    <select id="listByUser" resultType="com.sky.vo.CartItemVO">
+        select c.id,
+               c.dish_id              as medicineId,
+               c.name,
+               c.image,
+               c.amount,
+               c.number,
+               c.store_id             as storeId,
+               d.price,
+               d.rx_flag              as rxFlag,
+               d.spec,
+               d.status,
+               ifnull(ss.stock, 0)    as stock
+        from shopping_cart c
+        left join dish d on d.id = c.dish_id
+        left join store_stock ss
+               on ss.medicine_id = c.dish_id and ss.store_id = c.store_id
+        where c.user_id = #{userId}
+          and c.store_id = #{storeId}
+        order by c.id
+    </select>
+
+</mapper>

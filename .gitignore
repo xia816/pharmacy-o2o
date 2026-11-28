@@ -1,0 +1,12 @@
+**/target/
+.idea
+*.iml
+*.class
+*Test.java
+**/test/
+# 运行产物与本地配置
+uploads/
+target/
+*.log
+application-local.yml
+.DS_Store

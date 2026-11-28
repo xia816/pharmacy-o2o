@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.CheckoutMapper">
+
+    <update id="deductStock">
+        update store_stock
+        set stock = stock - #{number}
+        where store_id = #{storeId}
+          and medicine_id = #{medicineId}
+          and stock &gt;= #{number}
+    </update>
+
+    <update id="restoreStock">
+        update store_stock
+        set stock = stock + #{number}
+        where store_id = #{storeId}
+          and medicine_id = #{medicineId}
+    </update>
+
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into orders
+            (number, status, user_id, order_time, pay_method, pay_status,
+             amount, remark, phone, address, consignee,
+             delivery_type, store_id, discount_amount, pickup_code, prescription_id, voucher_id, voucher_order_id)
+        values
+            (#{number}, #{status}, #{userId}, #{orderTime}, #{payMethod}, #{payStatus},
+             #{amount}, #{remark}, #{phone}, #{address}, #{consignee},
+             #{deliveryType}, #{storeId}, #{discountAmount}, #{pickupCode}, #{prescriptionId}, #{voucherId}, #{voucherOrderId})
+    </insert>
+
+    <select id="getByNumber" resultType="com.sky.entity.Orders">
+        select * from orders where number = #{number}
+    </select>
+
+    <select id="getById" resultType="com.sky.entity.Orders">
+        select * from orders where id = #{id}
+    </select>
+
+    <select id="getByPickupCode" resultType="com.sky.entity.Orders">
+        select * from orders where pickup_code = #{pickupCode} order by id desc limit 1
+    </select>
+
+    <select id="getLatestByUser" resultType="com.sky.entity.Orders">
+        select * from orders where user_id = #{userId} order by id desc limit 1
+    </select>
+
+    <update id="paySuccess">
+        update orders
+        set status = 2,
+            pay_status = 1,
+            checkout_time = now()
+        where number = #{number}
+          and status = 1
+    </update>
+
+    <update id="pickupById">
+        update orders
+        set status = 5,
+            pickup_time = now()
+        where id = #{id}
+    </update>
+
+</mapper>

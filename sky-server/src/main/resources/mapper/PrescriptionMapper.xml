@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.PrescriptionMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into prescription (user_id, image, status, create_time)
+        values (#{userId}, #{image}, #{status}, #{createTime})
+    </insert>
+
+    <select id="getById" resultType="com.sky.entity.Prescription">
+        select * from prescription where id = #{id}
+    </select>
+
+    <select id="list" resultType="com.sky.entity.Prescription">
+        select * from prescription
+        <where>
+            <if test="status != null">
+                status = #{status}
+            </if>
+        </where>
+        order by id desc
+    </select>
+
+    <update id="audit">
+        update prescription
+        set status = #{status},
+            audit_remark = #{auditRemark},
+            auditor_id = #{auditorId},
+            audit_time = now()
+        where id = #{id}
+          and status = 0
+    </update>
+
+</mapper>

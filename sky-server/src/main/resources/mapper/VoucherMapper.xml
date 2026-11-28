@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.sky.mapper.VoucherMapper">
+
+    <sql id="cols">
+        v.id, v.title, v.sub_title, v.rules, v.pay_value, v.actual_value,
+        v.type, v.status, s.stock, v.begin_time, v.end_time
+    </sql>
+
+    <select id="list" resultType="com.sky.vo.VoucherVO">
+        select <include refid="cols"/>
+        from voucher v
+        left join seckill_voucher s on s.voucher_id = v.id
+        where v.status = 1
+          and (v.begin_time is null or v.begin_time &lt;= now())
+          and (v.end_time   is null or v.end_time   &gt;  now())
+        order by v.type desc, v.id
+    </select>
+
+    <select id="listAll" resultType="com.sky.vo.VoucherVO">
+        select <include refid="cols"/>
+        from voucher v
+        left join seckill_voucher s on s.voucher_id = v.id
+        order by v.type desc, v.id
+    </select>
+
+    <select id="getById" resultType="com.sky.vo.VoucherVO">
+        select <include refid="cols"/>
+        from voucher v
+        left join seckill_voucher s on s.voucher_id = v.id
+        where v.id = #{id}
+    </select>
+
+    <select id="getSeckill" resultType="com.sky.vo.VoucherVO">
+        select v.id,
+               v.title,
+               v.pay_value,
+               v.actual_value,
+               v.type,
+               v.status,
+               s.stock,
+               s.begin_time,
+               s.end_time
+        from voucher v
+        join seckill_voucher s on s.voucher_id = v.id
+        where v.id = #{id}
+          and v.type = 1
+    </select>
+
+    <update id="updateStatus">
+        update voucher set status = #{status}, update_time = now() where id = #{id}
+    </update>
+
+</mapper>
